@@ -18,24 +18,29 @@ const HomePage = () => {
     try {
       const meal = await mealAPI.getRandomMeal();
       navigate(`/meal/${meal.id}`);
-    } catch (err) {
+    } catch {
       setError('Failed to fetch random meal. Please try again.');
-      console.error(err);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
+    let isMounted = true;
     const fetchRandom = async () => {
       try {
         const meal = await mealAPI.getRandomMeal();
-        setRandomMeal(meal);
-      } catch (err) {
-        console.error('Failed to fetch random meal:', err);
+        if (isMounted) {
+          setRandomMeal(meal);
+        }
+      } catch {
+        // Silently fail for featured meal
       }
     };
     fetchRandom();
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   return (

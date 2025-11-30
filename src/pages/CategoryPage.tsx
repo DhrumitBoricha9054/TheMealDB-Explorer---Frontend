@@ -19,8 +19,9 @@ const CategoryPage = () => {
         const response = await mealAPI.getAllCategories();
         setCategories(response.categories || []);
         setCount(response.count || 0);
-      } catch (err: any) {
-        setError(err.response?.data?.message || 'Failed to load categories. Please try again.');
+      } catch (err: unknown) {
+        const axiosError = err as { response?: { data?: { message?: string } } };
+        setError(axiosError.response?.data?.message || 'Failed to load categories. Please try again.');
       } finally {
         setLoading(false);
       }

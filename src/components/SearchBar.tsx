@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, useEffect, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 interface SearchBarProps {
@@ -7,9 +7,17 @@ interface SearchBarProps {
   placeholder?: string;
 }
 
-const SearchBar = ({ initialValue = '', onSearch, placeholder = 'Search for recipes...' }: SearchBarProps) => {
+const SearchBar = ({ 
+  initialValue = '', 
+  onSearch, 
+  placeholder = 'Search for recipes...'
+}: SearchBarProps) => {
   const [query, setQuery] = useState(initialValue);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    setQuery(initialValue);
+  }, [initialValue]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -32,6 +40,7 @@ const SearchBar = ({ initialValue = '', onSearch, placeholder = 'Search for reci
           onChange={(e) => setQuery(e.target.value)}
           placeholder={placeholder}
           className="flex-1 px-6 py-4 text-black bg-white focus:outline-none focus:ring-0"
+          aria-label="Search recipes"
         />
         <button
           type="submit"

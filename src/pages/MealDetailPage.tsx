@@ -26,11 +26,12 @@ const MealDetailPage = () => {
       try {
         const mealData = await mealAPI.getMealById(id);
         setMeal(mealData);
-      } catch (err: any) {
-        if (err.response?.status === 404) {
+      } catch (err: unknown) {
+        const axiosError = err as { response?: { status?: number; data?: { message?: string } } };
+        if (axiosError.response?.status === 404) {
           setError('Meal not found.');
         } else {
-          setError(err.response?.data?.message || 'Failed to load meal details. Please try again.');
+          setError(axiosError.response?.data?.message || 'Failed to load meal details. Please try again.');
         }
       } finally {
         setLoading(false);

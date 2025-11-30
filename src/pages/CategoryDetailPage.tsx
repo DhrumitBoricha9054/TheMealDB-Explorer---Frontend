@@ -1,43 +1,28 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
 import MealCard from '../components/MealCard';
-import { mealAPI } from '../services/api';
-import type { Meal } from '../services/api';
+import { useCategoryMeals } from '../hooks/useMeals';
 
 const CategoryDetailPage = () => {
   const { categoryName } = useParams<{ categoryName: string }>();
   const navigate = useNavigate();
   const decodedName = categoryName ? decodeURIComponent(categoryName) : '';
+  const { meals, loading, error, count, fetchMeals } = useCategoryMeals();
 
-  const [meals, setMeals] = useState<Meal[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [count, setCount] = useState(0);
+  const mealCards = useMemo(
+    () => meals.map((meal) => <MealCard key={meal.id} meal={meal} />),
+    [meals]
+  );
 
   useEffect(() => {
     if (!decodedName) {
       navigate('/categories');
       return;
     }
-
-    const fetchMeals = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const response = await mealAPI.getMealsByCategory(decodedName);
-        setMeals(response.meals || []);
-        setCount(response.count || 0);
-      } catch (err: any) {
-        setError(err.response?.data?.message || 'Failed to load meals. Please try again.');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchMeals();
-  }, [decodedName, navigate]);
+    fetchMeals(decodedName);
+  }, [decodedName, navigate, fetchMeals]);
 
   return (
     <div className="min-h-screen bg-white">
@@ -71,9 +56,7 @@ const CategoryDetailPage = () => {
               </p>
             )}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {meals.map((meal) => (
-                <MealCard key={meal.id} meal={meal} />
-              ))}
+              {mealCards}
             </div>
             {meals.length === 0 && !loading && (
               <div className="text-center py-16">

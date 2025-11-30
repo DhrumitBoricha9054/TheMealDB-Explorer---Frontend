@@ -1,13 +1,25 @@
 import axios from 'axios';
-
-const API_BASE_URL = 'http://localhost:8080';
+import { API_BASE_URL } from '../constants/config';
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
+  timeout: 10000,
 });
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.code === 'ECONNABORTED') {
+      error.message = 'Request timeout. Please try again.';
+    } else if (!error.response) {
+      error.message = 'Network error. Please check your connection.';
+    }
+    return Promise.reject(error);
+  }
+);
 
 export interface Meal {
   id: string;
@@ -56,7 +68,7 @@ interface BackendMeal {
     ingredient?: string;
     measure: string;
   }>;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface BackendCategory {
@@ -130,10 +142,10 @@ const transformMeal = (backendMeal: BackendMeal): Meal => {
     for (let i = 1; i <= 20; i++) {
       const ingredient = backendMeal[`strIngredient${i}`];
       const measure = backendMeal[`strMeasure${i}`];
-      if (ingredient && ingredient.trim()) {
+      if (typeof ingredient === 'string' && ingredient.trim()) {
         ingredients.push({
           name: ingredient,
-          measure: measure || '',
+          measure: typeof measure === 'string' ? measure : '',
         });
       }
     }

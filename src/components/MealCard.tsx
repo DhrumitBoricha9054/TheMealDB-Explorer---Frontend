@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import type { Meal } from '../services/api';
 
@@ -5,7 +6,7 @@ interface MealCardProps {
   meal: Meal;
 }
 
-const MealCard = ({ meal }: MealCardProps) => {
+const MealCard = memo(({ meal }: MealCardProps) => {
   return (
     <Link
       to={`/meal/${meal.id}`}
@@ -33,6 +34,8 @@ const MealCard = ({ meal }: MealCardProps) => {
       </div>
     </Link>
   );
-};
+});
+
+MealCard.displayName = 'MealCard';
 
 export default MealCard;

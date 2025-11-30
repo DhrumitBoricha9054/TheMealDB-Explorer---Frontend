@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import type { Category } from '../services/api';
 
@@ -5,7 +6,7 @@ interface CategoryCardProps {
   category: Category;
 }
 
-const CategoryCard = ({ category }: CategoryCardProps) => {
+const CategoryCard = memo(({ category }: CategoryCardProps) => {
   return (
     <Link
       to={`/category/${encodeURIComponent(category.name)}`}
@@ -35,6 +36,8 @@ const CategoryCard = ({ category }: CategoryCardProps) => {
       </div>
     </Link>
   );
-};
+});
+
+CategoryCard.displayName = 'CategoryCard';
 
 export default CategoryCard;

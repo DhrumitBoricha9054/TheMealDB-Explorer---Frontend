@@ -1,55 +1,33 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import SearchBar from '../components/SearchBar';
 import LoadingSpinner from '../components/LoadingSpinner';
 import ErrorMessage from '../components/ErrorMessage';
 import MealCard from '../components/MealCard';
-import { mealAPI } from '../services/api';
-import type { Meal } from '../services/api';
+import { useMealSearch } from '../hooks/useMeals';
 
 const SearchPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const query = searchParams.get('q') || '';
-  
-  const [meals, setMeals] = useState<Meal[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [count, setCount] = useState(0);
-
-  const searchMeals = async (searchQuery: string) => {
-    if (!searchQuery.trim()) {
-      setMeals([]);
-      setCount(0);
-      return;
-    }
-
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await mealAPI.searchMeals(searchQuery);
-      setMeals(response.meals || []);
-      setCount(response.count || 0);
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Failed to search meals. Please try again.');
-      setMeals([]);
-      setCount(0);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { meals, loading, error, count, search } = useMealSearch();
 
   useEffect(() => {
     if (query) {
-      searchMeals(query);
+      search(query);
     } else {
-      setMeals([]);
-      setCount(0);
+      search('');
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query]);
 
   const handleSearch = (searchQuery: string) => {
     setSearchParams({ q: searchQuery });
   };
+
+  const mealCards = useMemo(
+    () => meals.map((meal) => <MealCard key={meal.id} meal={meal} />),
+    [meals]
+  );
 
   return (
     <div className="min-h-screen bg-white">
@@ -62,7 +40,7 @@ const SearchPage = () => {
 
         {loading && <LoadingSpinner />}
 
-        {error && <ErrorMessage message={error} onRetry={() => query && searchMeals(query)} />}
+        {error && <ErrorMessage message={error} onRetry={() => query && search(query)} />}
 
         {!loading && !error && query && (
           <>
@@ -72,9 +50,7 @@ const SearchPage = () => {
                   Found {count} {count === 1 ? 'recipe' : 'recipes'} for "{query}"
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                  {meals.map((meal) => (
-                    <MealCard key={meal.id} meal={meal} />
-                  ))}
+                  {mealCards}
                 </div>
               </>
             ) : (
